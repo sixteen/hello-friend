@@ -1,0 +1,745 @@
+/* ============================================
+   HELLO FRIEND - BLACKJACK
+   Dark, elegant casino aesthetic
+   ============================================ */
+
+:root {
+  color-scheme: dark;
+  
+  /* Colors */
+  --felt: #0d4a2e;
+  --felt-dark: #093d25;
+  --felt-light: #0f5535;
+  --gold: #c9a227;
+  --gold-light: #e3c565;
+  --cream: #f4efe6;
+  --cream-dim: rgba(244, 239, 230, 0.7);
+  --bg-dark: #0c0b0a;
+  --card-white: #fafafa;
+  --card-shadow: rgba(0, 0, 0, 0.4);
+  --red: #c41e3a;
+  --black: #1a1a1a;
+  
+  /* Chip colors */
+  --chip-5: #d32f2f;
+  --chip-25: #388e3c;
+  --chip-100: #1a1a1a;
+  --chip-500: #6a1b9a;
+  
+  /* Typography */
+  --font-serif: "Iowan Old Style", "Palatino Linotype", Palatino, "Times New Roman", serif;
+  --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  
+  /* Sizing */
+  --card-width: clamp(50px, 8vw, 80px);
+  --card-height: calc(var(--card-width) * 1.4);
+  --card-radius: calc(var(--card-width) * 0.08);
+  --chip-size: clamp(40px, 7vw, 56px);
+  
+  /* Animation */
+  --transition-fast: 150ms ease;
+  --transition-normal: 300ms ease;
+  --transition-slow: 500ms cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+/* Reset */
+*, *::before, *::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html, body {
+  height: 100%;
+}
+
+body {
+  min-height: 100%;
+  background: var(--bg-dark);
+  color: var(--cream);
+  font-family: var(--font-sans);
+  overflow-x: hidden;
+}
+
+/* ============================================
+   TABLE
+   ============================================ */
+
+.table {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 1rem;
+  background: 
+    radial-gradient(ellipse 120% 80% at 50% 40%, var(--felt-light) 0%, var(--felt) 50%, var(--felt-dark) 100%);
+  position: relative;
+}
+
+/* Subtle noise texture */
+.table::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)'/%3E%3C/svg%3E");
+  opacity: 0.03;
+  pointer-events: none;
+}
+
+/* Vignette */
+.table::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(ellipse 80% 60% at 50% 50%, transparent 0%, rgba(0, 0, 0, 0.3) 100%);
+  pointer-events: none;
+}
+
+/* ============================================
+   WORDMARK
+   ============================================ */
+
+.wordmark {
+  font-family: var(--font-serif);
+  font-weight: 400;
+  font-size: clamp(1.5rem, 4vw, 2.2rem);
+  letter-spacing: -0.03em;
+  color: var(--cream);
+  opacity: 0.9;
+  margin-bottom: 1rem;
+  text-shadow: 0 2px 8px rgba(0, 0, 0, 0.3);
+  z-index: 1;
+}
+
+/* ============================================
+   GAME AREA
+   ============================================ */
+
+.game-area {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  max-width: 700px;
+  gap: 1rem;
+  position: relative;
+  z-index: 1;
+}
+
+/* ============================================
+   HANDS
+   ============================================ */
+
+.dealer-section,
+.player-section {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.hand-label {
+  font-size: 0.85rem;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  color: var(--cream-dim);
+}
+
+.dealer-total,
+.player-total {
+  font-weight: 600;
+  color: var(--gold);
+  margin-left: 0.5em;
+}
+
+.hand {
+  display: flex;
+  justify-content: center;
+  min-height: var(--card-height);
+  padding: 0.5rem;
+  perspective: 1000px;
+}
+
+/* Card overlap in hand */
+.hand .card:not(:first-child) {
+  margin-left: calc(var(--card-width) * -0.4);
+}
+
+/* ============================================
+   CARDS
+   ============================================ */
+
+.card {
+  width: var(--card-width);
+  height: var(--card-height);
+  border-radius: var(--card-radius);
+  position: relative;
+  transform-style: preserve-3d;
+  transition: transform var(--transition-slow);
+  flex-shrink: 0;
+}
+
+.card-inner {
+  width: 100%;
+  height: 100%;
+  position: relative;
+  transform-style: preserve-3d;
+  transition: transform 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.card.flipped .card-inner {
+  transform: rotateY(180deg);
+}
+
+.card-face,
+.card-back {
+  position: absolute;
+  inset: 0;
+  backface-visibility: hidden;
+  border-radius: var(--card-radius);
+  box-shadow: 
+    0 2px 4px var(--card-shadow),
+    0 4px 8px rgba(0, 0, 0, 0.2);
+}
+
+.card-face {
+  background: var(--card-white);
+  display: flex;
+  flex-direction: column;
+  padding: 4px;
+  transform: rotateY(180deg);
+}
+
+.card-back {
+  background: 
+    linear-gradient(135deg, #2c4a7c 0%, #1a365d 100%);
+  border: 2px solid #3d5a8a;
+}
+
+/* Card back pattern */
+.card-back::before {
+  content: '';
+  position: absolute;
+  inset: 4px;
+  border: 1px solid rgba(255, 255, 255, 0.15);
+  border-radius: calc(var(--card-radius) - 4px);
+  background: 
+    repeating-linear-gradient(
+      45deg,
+      transparent,
+      transparent 3px,
+      rgba(255, 255, 255, 0.03) 3px,
+      rgba(255, 255, 255, 0.03) 6px
+    );
+}
+
+/* Card content */
+.card-corner {
+  font-family: var(--font-sans);
+  font-weight: 700;
+  font-size: calc(var(--card-width) * 0.22);
+  line-height: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.card-corner.top {
+  align-self: flex-start;
+}
+
+.card-corner.bottom {
+  align-self: flex-end;
+  transform: rotate(180deg);
+  margin-top: auto;
+}
+
+.card-suit-small {
+  font-size: calc(var(--card-width) * 0.18);
+}
+
+.card-center {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  font-size: calc(var(--card-width) * 0.5);
+}
+
+.card.red {
+  color: var(--red);
+}
+
+.card.black {
+  color: var(--black);
+}
+
+/* Card deal animation */
+.card.dealing {
+  animation: dealCard 0.4s cubic-bezier(0.4, 0, 0.2, 1) forwards;
+}
+
+@keyframes dealCard {
+  from {
+    opacity: 0;
+    transform: translateX(200px) translateY(-100px) rotate(10deg) scale(0.8);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0) translateY(0) rotate(0deg) scale(1);
+  }
+}
+
+/* Hit animation */
+.card.hitting {
+  animation: hitCard 0.3s cubic-bezier(0.4, 0, 0.2, 1) forwards;
+}
+
+@keyframes hitCard {
+  from {
+    opacity: 0;
+    transform: translateX(150px) translateY(-50px) rotate(5deg);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0) translateY(0) rotate(0deg);
+  }
+}
+
+/* ============================================
+   SHOE (DECK)
+   ============================================ */
+
+.shoe {
+  position: absolute;
+  top: 10%;
+  right: 5%;
+  width: calc(var(--card-width) * 1.2);
+  height: calc(var(--card-height) * 1.1);
+  z-index: 0;
+}
+
+.shoe-cards {
+  position: relative;
+  width: 100%;
+  height: 100%;
+}
+
+.shoe-cards::before,
+.shoe-cards::after,
+.shoe-cards {
+  background: linear-gradient(135deg, #2c4a7c 0%, #1a365d 100%);
+  border-radius: var(--card-radius);
+  border: 1px solid #3d5a8a;
+}
+
+.shoe-cards::before,
+.shoe-cards::after {
+  content: '';
+  position: absolute;
+  width: 100%;
+  height: 100%;
+  border-radius: var(--card-radius);
+}
+
+.shoe-cards::before {
+  top: -3px;
+  left: -2px;
+  opacity: 0.7;
+}
+
+.shoe-cards::after {
+  top: -6px;
+  left: -4px;
+  opacity: 0.4;
+}
+
+/* ============================================
+   BETTING
+   ============================================ */
+
+.betting-area {
+  margin: 1rem 0;
+}
+
+.bet-circle {
+  width: clamp(60px, 12vw, 90px);
+  height: clamp(60px, 12vw, 90px);
+  border: 3px solid var(--gold);
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(0, 0, 0, 0.2);
+  position: relative;
+  box-shadow: 
+    inset 0 2px 8px rgba(0, 0, 0, 0.3),
+    0 0 20px rgba(201, 162, 39, 0.2);
+}
+
+.bet-amount {
+  font-family: var(--font-serif);
+  font-size: clamp(1rem, 3vw, 1.4rem);
+  color: var(--gold);
+  font-weight: 600;
+}
+
+/* Chip stack in bet circle */
+.bet-circle .chip-stack {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.bet-circle .chip-in-pot {
+  position: absolute;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  font-size: 8px;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.3);
+}
+
+/* ============================================
+   CHIPS
+   ============================================ */
+
+.chip-tray {
+  display: flex;
+  gap: 0.75rem;
+  margin-bottom: 1rem;
+}
+
+.chip {
+  width: var(--chip-size);
+  height: var(--chip-size);
+  border-radius: 50%;
+  border: 3px dashed rgba(255, 255, 255, 0.3);
+  font-family: var(--font-sans);
+  font-weight: 700;
+  font-size: calc(var(--chip-size) * 0.28);
+  color: white;
+  cursor: pointer;
+  position: relative;
+  transition: transform var(--transition-fast), box-shadow var(--transition-fast);
+  box-shadow: 
+    0 3px 6px rgba(0, 0, 0, 0.3),
+    inset 0 2px 4px rgba(255, 255, 255, 0.2),
+    inset 0 -2px 4px rgba(0, 0, 0, 0.2);
+}
+
+.chip:hover:not(:disabled) {
+  transform: translateY(-4px);
+  box-shadow: 
+    0 6px 12px rgba(0, 0, 0, 0.4),
+    inset 0 2px 4px rgba(255, 255, 255, 0.2),
+    inset 0 -2px 4px rgba(0, 0, 0, 0.2);
+}
+
+.chip:active:not(:disabled) {
+  transform: translateY(-2px) scale(0.95);
+}
+
+.chip:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+.chip-5 { background: var(--chip-5); }
+.chip-25 { background: var(--chip-25); }
+.chip-100 { background: var(--chip-100); }
+.chip-500 { background: var(--chip-500); }
+
+/* Chip edge pattern */
+.chip::before {
+  content: '';
+  position: absolute;
+  inset: 2px;
+  border-radius: 50%;
+  border: 2px solid rgba(255, 255, 255, 0.15);
+}
+
+/* ============================================
+   CONTROLS
+   ============================================ */
+
+.controls {
+  padding: 1rem;
+  z-index: 1;
+}
+
+.betting-controls,
+.game-controls,
+.round-end-controls {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.bet-actions,
+.game-controls,
+.round-end-controls {
+  display: flex;
+  gap: 0.75rem;
+}
+
+.hidden {
+  display: none !important;
+}
+
+/* ============================================
+   BUTTONS
+   ============================================ */
+
+.btn {
+  font-family: var(--font-sans);
+  font-size: 0.9rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  padding: 0.75rem 1.5rem;
+  border: none;
+  border-radius: 4px;
+  cursor: pointer;
+  transition: 
+    transform var(--transition-fast),
+    box-shadow var(--transition-fast),
+    background var(--transition-fast);
+  position: relative;
+  overflow: hidden;
+}
+
+.btn::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, rgba(255,255,255,0.1) 0%, transparent 50%);
+  pointer-events: none;
+}
+
+.btn:active:not(:disabled) {
+  transform: translateY(2px);
+}
+
+.btn:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+  transform: none;
+}
+
+.btn-primary {
+  background: var(--gold);
+  color: var(--bg-dark);
+  box-shadow: 
+    0 4px 8px rgba(0, 0, 0, 0.3),
+    0 2px 4px rgba(201, 162, 39, 0.3);
+}
+
+.btn-primary:hover:not(:disabled) {
+  background: var(--gold-light);
+  box-shadow: 
+    0 6px 12px rgba(0, 0, 0, 0.4),
+    0 4px 8px rgba(201, 162, 39, 0.4);
+}
+
+.btn-secondary {
+  background: rgba(255, 255, 255, 0.1);
+  color: var(--cream);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
+}
+
+.btn-secondary:hover:not(:disabled) {
+  background: rgba(255, 255, 255, 0.15);
+}
+
+/* ============================================
+   RESULT DISPLAY
+   ============================================ */
+
+.result-display {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  font-family: var(--font-serif);
+  font-size: clamp(1.5rem, 5vw, 2.5rem);
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  color: var(--gold);
+  text-shadow: 
+    0 2px 4px rgba(0, 0, 0, 0.5),
+    0 0 40px rgba(201, 162, 39, 0.5);
+  opacity: 0;
+  pointer-events: none;
+  z-index: 10;
+}
+
+.result-display.show {
+  animation: showResult 2s ease forwards;
+}
+
+@keyframes showResult {
+  0% {
+    opacity: 0;
+    transform: translate(-50%, -50%) scale(0.8);
+  }
+  20% {
+    opacity: 1;
+    transform: translate(-50%, -50%) scale(1.05);
+  }
+  30% {
+    transform: translate(-50%, -50%) scale(1);
+  }
+  80% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+
+.result-display.win {
+  color: var(--gold-light);
+}
+
+.result-display.lose {
+  color: #ff6b6b;
+}
+
+.result-display.push {
+  color: var(--cream);
+}
+
+.result-display.blackjack {
+  color: var(--gold-light);
+  text-shadow: 
+    0 2px 4px rgba(0, 0, 0, 0.5),
+    0 0 60px rgba(227, 197, 101, 0.8);
+}
+
+/* ============================================
+   BANKROLL
+   ============================================ */
+
+.bankroll-display {
+  position: fixed;
+  bottom: 1rem;
+  right: 1rem;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  z-index: 10;
+}
+
+.bankroll-label {
+  font-size: 0.7rem;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  color: var(--cream-dim);
+}
+
+.bankroll-amount {
+  font-family: var(--font-serif);
+  font-size: 1.5rem;
+  font-weight: 600;
+  color: var(--gold);
+}
+
+.bet-limits {
+  position: fixed;
+  bottom: 1rem;
+  left: 1rem;
+  font-size: 0.7rem;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--cream-dim);
+  z-index: 10;
+}
+
+/* ============================================
+   REDUCED MOTION
+   ============================================ */
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+  
+  .card.dealing,
+  .card.hitting {
+    animation: none;
+    opacity: 1;
+    transform: none;
+  }
+  
+  .card-inner {
+    transition: none;
+  }
+  
+  .result-display.show {
+    animation: none;
+    opacity: 1;
+  }
+}
+
+/* ============================================
+   RESPONSIVE
+   ============================================ */
+
+@media (max-width: 600px) {
+  .table {
+    padding: 0.5rem;
+  }
+  
+  .wordmark {
+    font-size: 1.3rem;
+  }
+  
+  .shoe {
+    display: none;
+  }
+  
+  .bankroll-display {
+    position: static;
+    margin-top: 1rem;
+    align-items: center;
+  }
+  
+  .bet-limits {
+    position: static;
+    margin-top: 0.5rem;
+    text-align: center;
+  }
+  
+  .btn {
+    padding: 0.6rem 1rem;
+    font-size: 0.8rem;
+  }
+}
+
+/* ============================================
+   BUST/BLACKJACK INDICATORS
+   ============================================ */
+
+.hand-label .status-bust {
+  color: #ff6b6b;
+}
+
+.hand-label .status-blackjack {
+  color: var(--gold-light);
+}
