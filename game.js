@@ -521,10 +521,11 @@ function newRound() {
   elements.dealerTotal.textContent = '';
   elements.playerTotal.textContent = '';
   
+  // Set gamePhase BEFORE updateChipStates since chips check the phase
+  gamePhase = 'betting';
+  
   updateBetDisplay();
   updateChipStates();
-  
-  gamePhase = 'betting';
   showControls('betting');
   
   // Check if shoe needs reshuffling
