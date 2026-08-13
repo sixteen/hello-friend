@@ -4,27 +4,79 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>hello friend</title>
-  <style>
-    :root { color-scheme: dark; }
-    * { box-sizing: border-box; margin: 0; padding: 0; }
-    html, body { height: 100%; }
-    body {
-      min-height: 100%;
-      display: grid;
-      place-items: center;
-      background: #0c0b0a;
-      color: #f4efe6;
-      font-family: "Iowan Old Style", "Palatino Linotype", Palatino, "Times New Roman", serif;
-    }
-    h1 {
-      font-weight: 400;
-      font-size: clamp(2.4rem, 8vw, 5.5rem);
-      letter-spacing: -0.03em;
-      line-height: 1;
-    }
-  </style>
+  <link rel="stylesheet" href="styles.css">
 </head>
 <body>
-  <h1>hello friend</h1>
+  <div class="table">
+    <header class="wordmark">hello friend</header>
+    
+    <div class="game-area">
+      <!-- Dealer area -->
+      <div class="dealer-section">
+        <div class="hand-label">Dealer <span class="dealer-total"></span></div>
+        <div class="hand dealer-hand" id="dealer-hand"></div>
+      </div>
+      
+      <!-- Shoe (deck) -->
+      <div class="shoe" id="shoe">
+        <div class="shoe-cards"></div>
+      </div>
+      
+      <!-- Result display -->
+      <div class="result-display" id="result-display"></div>
+      
+      <!-- Player area -->
+      <div class="player-section">
+        <div class="hand player-hand" id="player-hand"></div>
+        <div class="hand-label">You <span class="player-total"></span></div>
+      </div>
+      
+      <!-- Betting area -->
+      <div class="betting-area">
+        <div class="bet-circle" id="bet-circle">
+          <span class="bet-amount">0</span>
+        </div>
+      </div>
+    </div>
+    
+    <!-- Controls -->
+    <div class="controls">
+      <div class="betting-controls" id="betting-controls">
+        <div class="chip-tray" id="chip-tray">
+          <button class="chip chip-5" data-value="5">5</button>
+          <button class="chip chip-25" data-value="25">25</button>
+          <button class="chip chip-100" data-value="100">100</button>
+          <button class="chip chip-500" data-value="500">500</button>
+        </div>
+        <div class="bet-actions">
+          <button class="btn btn-secondary" id="clear-bet">Clear</button>
+          <button class="btn btn-primary" id="deal-btn" disabled>Deal</button>
+        </div>
+      </div>
+      
+      <div class="game-controls hidden" id="game-controls">
+        <button class="btn btn-primary" id="hit-btn">Hit</button>
+        <button class="btn btn-primary" id="stand-btn">Stand</button>
+        <button class="btn btn-secondary" id="double-btn">Double</button>
+      </div>
+      
+      <div class="round-end-controls hidden" id="round-end-controls">
+        <button class="btn btn-primary" id="new-round-btn">New Hand</button>
+      </div>
+    </div>
+    
+    <!-- Bankroll display -->
+    <div class="bankroll-display">
+      <span class="bankroll-label">Bankroll</span>
+      <span class="bankroll-amount" id="bankroll">$1000</span>
+    </div>
+    
+    <!-- Min/Max bet info -->
+    <div class="bet-limits">
+      Min $5 · Max $500
+    </div>
+  </div>
+  
+  <script src="game.js" type="module"></script>
 </body>
 </html>
